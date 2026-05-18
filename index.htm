@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>Gift Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Major+Mono+Display&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#08080c;
+  --bg-1:#0e0e16;
+  --bg-2:#16161f;
+  --surface:rgba(28,28,40,.72);
+  --surface-2:rgba(38,38,54,.6);
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.14);
+  --text:#f4f4f8;
+  --text-dim:#9a9aae;
+  --text-faint:#5a5a6e;
+  --accent:#7c5cff;
+  --accent-2:#00e0c6;
+  --danger:#ff4d6d;
+  --warn:#ffb347;
+  --ok:#3ddc97;
+  --shadow:0 24px 60px -20px rgba(0,0,0,.7), 0 8px 24px -12px rgba(124,92,255,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg-0);color:var(--text);font-family:'Heebo',system-ui,sans-serif;font-weight:400;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+body{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom);background:
+  radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,92,255,.15), transparent 60%),
+  radial-gradient(ellipse 60% 40% at 100% 100%, rgba(0,224,198,.08), transparent 60%),
+  var(--bg-0);
+}
+
+/* ===== APP SHELL ===== */
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;padding:0 18px 120px;}
+
+/* ===== HEADER ===== */
+.header{padding:24px 0 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--bg-0) 70%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,#7c5cff,#00e0c6,#7c5cff);position:relative;box-shadow:0 6px 18px -4px rgba(124,92,255,.5);}
+.brand-mark::after{content:'';position:absolute;inset:3px;border-radius:9px;background:var(--bg-0);}
+.brand-mark::before{content:'';position:absolute;inset:9px;border-radius:5px;background:linear-gradient(135deg,#7c5cff,#00e0c6);z-index:1;}
+.brand-text{display:flex;flex-direction:column;line-height:1;}
+.brand-text b{font-weight:800;font-size:18px;letter-spacing:-.02em;}
+.brand-text small{font-family:'Major Mono Display',monospace;font-size:9px;color:var(--text-faint);letter-spacing:.3em;margin-top:3px;}
+.header-actions{display:flex;gap:8px;}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px);transition:transform .15s,background .15s;}
+.icon-btn:active{transform:scale(.92);background:var(--surface-2);}
+
+/* ===== HERO / TOTAL ===== */
+.hero{margin:8px 0 20px;padding:22px 22px 24px;border-radius:24px;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(0,224,198,.08));border:1px solid var(--border-strong);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50%;right:-30%;width:300px;height:300px;background:radial-gradient(circle,rgba(124,92,255,.3),transparent 70%);filter:blur(40px);}
+.hero-label{font-size:11px;color:var(--text-dim);letter-spacing:.2em;text-transform:uppercase;font-weight:500;position:relative;}
+.hero-amount{font-size:42px;font-weight:800;margin-top:6px;letter-spacing:-.03em;position:relative;display:flex;align-items:baseline;gap:6px;}
+.hero-amount .currency{font-size:22px;color:var(--text-dim);font-weight:500;}
+.hero-stats{display:flex;gap:14px;margin-top:14px;position:relative;}
+.stat{flex:1;}
+.stat-num{font-size:18px;font-weight:700;}
+.stat-num.warn{color:var(--warn);}
+.stat-num.danger{color:var(--danger);}
+.stat-lbl{font-size:11px;color:var(--text-dim);margin-top:2px;}
+
+/* ===== TABS / FILTERS ===== */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none;-ms-overflow-style:none;}
+.filters::-webkit-scrollbar{display:none;}
+.chip{padding:8px 14px;border-radius:100px;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .2s;}
+.chip.active{background:var(--text);color:var(--bg-0);border-color:var(--text);}
+
+/* ===== CARDS GRID ===== */
+.cards{display:flex;flex-direction:column;gap:14px;}
+.card{position:relative;border-radius:20px;padding:18px;aspect-ratio:1.586/1;color:#fff;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.2,1);transform-origin:center;}
+.card:active{transform:scale(.97);}
+.card-noise{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;}
+.card-shine{position:absolute;top:-50%;right:-30%;width:200%;height:200%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%);pointer-events:none;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+.card-logo{font-weight:800;font-size:20px;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+.card-logo.mono{font-family:'Major Mono Display',monospace;font-size:18px;letter-spacing:.05em;}
+.card-chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#d4af37,#f4d774,#a07e1e);position:relative;overflow:hidden;}
+.card-chip::before,.card-chip::after{content:'';position:absolute;inset:0;}
+.card-chip::before{background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.15) 4px 5px);}
+.card-chip::after{background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(0,0,0,.15) 4px 5px);}
+.card-mid{position:absolute;bottom:62px;right:18px;left:18px;z-index:2;}
+.card-balance-lbl{font-size:10px;opacity:.7;letter-spacing:.15em;text-transform:uppercase;}
+.card-balance{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:2px;text-shadow:0 2px 12px rgba(0,0,0,.25);}
+.card-bottom{position:absolute;bottom:14px;right:18px;left:18px;display:flex;justify-content:space-between;align-items:flex-end;z-index:2;font-size:11px;}
+.card-num{font-family:'Major Mono Display',monospace;letter-spacing:.1em;opacity:.85;}
+.card-exp{text-align:left;}
+.card-exp-lbl{font-size:9px;opacity:.6;letter-spacing:.15em;text-transform:uppercase;}
+.card-exp-val{font-weight:600;margin-top:1px;}
+.card-warn-badge{position:absolute;top:14px;left:14px;padding:4px 10px;border-radius:100px;font-size:10px;font-weight:600;backdrop-filter:blur(10px);background:rgba(255,77,109,.9);color:#fff;z-index:3;display:flex;align-items:center;gap:4px;animation:pulse 2s infinite;}
+.card-warn-badge.warn{background:rgba(255,179,71,.9);color:#2a1a00;animation:none;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+.card.used{opacity:.45;filter:grayscale(.5);}
+.card.used::after{content:'נוצל';position:absolute;top:50%;right:50%;transform:translate(50%,-50%) rotate(-12deg);font-size:42px;font-weight:900;color:rgba(255,255,255,.25);letter-spacing:.1em;z-index:3;border:4px solid rgba(255,255,255,.25);padding:4px 18px;border-radius:8px;}
+
+/* ===== EMPTY ===== */
+.empty{text-align:center;padding:60px 20px;color:var(--text-dim);}
+.empty-icon{font-size:48px;margin-bottom:14px;opacity:.4;}
+.empty h3{margin:0 0 6px;color:var(--text);font-weight:600;}
+.empty p{margin:0;font-size:14px;}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:24px;right:50%;transform:translateX(50%);z-index:100;display:flex;align-items:center;gap:8px;padding:14px 22px;border-radius:100px;background:linear-gradient(135deg,#7c5cff,#5a3fd9);color:#fff;font-weight:600;font-size:15px;border:none;cursor:pointer;box-shadow:0 12px 36px -8px rgba(124,92,255,.6),0 0 0 1px rgba(255,255,255,.1) inset;transition:transform .2s;}
+.fab:active{transform:translateX(50%) scale(.95);}
+.fab svg{width:18px;height:18px;}
+
+/* ===== MODAL / SHEET ===== */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+.sheet-backdrop.open{opacity:1;pointer-events:auto;}
+.sheet{position:fixed;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;background:var(--bg-1);border-radius:28px 28px 0 0;z-index:201;padding:8px 22px 32px;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.2,1);max-height:90vh;overflow-y:auto;border-top:1px solid var(--border-strong);}
+.sheet.open{transform:translateY(0);}
+.sheet-handle{width:40px;height:5px;background:var(--text-faint);border-radius:100px;margin:8px auto 18px;}
+.sheet h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:-.02em;}
+.sheet-sub{color:var(--text-dim);font-size:13px;margin-bottom:20px;}
+
+/* ===== BRAND PICKER ===== */
+.brands-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.brand-tile{aspect-ratio:1;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid transparent;transition:transform .15s;position:relative;overflow:hidden;}
+.brand-tile:active{transform:scale(.94);}
+.brand-tile.selected{border-color:#fff;box-shadow:0 0 0 3px var(--accent);}
+.brand-tile-name{font-size:11px;font-weight:600;color:#fff;text-align:center;line-height:1.1;margin-top:auto;text-shadow:0 1px 4px rgba(0,0,0,.4);}
+.brand-tile-mark{font-size:22px;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3);margin-bottom:auto;margin-top:8px;}
+
+/* ===== FORM ===== */
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;font-weight:500;letter-spacing:.02em;}
+.field input,.field select,.field textarea{width:100%;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:inherit;font-size:15px;font-weight:500;outline:none;transition:border-color .15s,background .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface-2);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-primary{width:100%;padding:16px;background:linear-gradient(135deg,#7c5cff,#5a3fd9);color:#fff;border:none;border-radius:16px;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px;box-shadow:0 8px 24px -8px rgba(124,92,255,.6);}
+.btn-primary:active{transform:scale(.98);}
+.btn-secondary{width:100%;padding:14px;background:transparent;color:var(--text-dim);border:1px solid var(--border);border-radius:14px;font-weight:500;font-size:14px;cursor:pointer;margin-top:8px;}
+.btn-danger{background:linear-gradient(135deg,#ff4d6d,#c92a4a);box-shadow:0 8px 24px -8px rgba(255,77,109,.4);}
+
+/* ===== DETAIL VIEW ===== */
+.detail-card-wrap{margin:0 -22px 22px;padding:0 22px;}
+.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.meta-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;}
+.meta-lbl{font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+.meta-val{font-size:15px;font-weight:600;margin-top:3px;}
+.meta-val.mono{font-family:'Major Mono Display',monospace;font-size:13px;letter-spacing:.05em;}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;top:80px;right:50%;transform:translateX(50%) translateY(-20px);background:var(--bg-2);border:1px solid var(--border-strong);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:500;z-index:300;opacity:0;transition:all .3s;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0);}
+.toast.ok{border-color:var(--ok);}
+.toast.warn{border-color:var(--warn);}
+
+/* Subtle entrance */
+@keyframes slideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.card{animation:slideUp .4s backwards;}
+.card:nth-child(1){animation-delay:.05s;}
+.card:nth-child(2){animation-delay:.1s;}
+.card:nth-child(3){animation-delay:.15s;}
+.card:nth-child(4){animation-delay:.2s;}
+.card:nth-child(5){animation-delay:.25s;}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <b>Gift Vault</b>
+        <small>v2026.1</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="filterBtn" title="הצג/הסתר נוצלו">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">סך הכל יתרה פעילה</div>
+    <div class="hero-amount"><span id="totalAmount">0</span><span class="currency">₪</span></div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="activeCount">0</div><div class="stat-lbl">כרטיסים פעילים</div></div>
+      <div class="stat"><div class="stat-num warn" id="warnCount">0</div><div class="stat-lbl">תפוגה קרובה</div></div>
+      <div class="stat"><div class="stat-num danger" id="expiredCount">0</div><div class="stat-lbl">פגי תוקף</div></div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters" id="filters">
+    <div class="chip active" data-filter="all">הכל</div>
+    <div class="chip" data-filter="active">פעילים</div>
+    <div class="chip" data-filter="expiring">בקרוב פוגים</div>
+    <div class="chip" data-filter="expired">פגי תוקף</div>
+    <div class="chip" data-filter="used">נוצלו</div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards" id="cardsContainer"></div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fabBtn">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  הוסף כרטיס
+</button>
+
+<!-- ADD SHEET -->
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="addSheet">
+  <div class="sheet-handle"></div>
+  <h2>כרטיס חדש</h2>
+  <div class="sheet-sub">בחר רשת והוסף פרטים</div>
+  <div class="brands-grid" id="brandsGrid"></div>
+  <div id="addForm" style="display:none;">
+    <div class="field">
+      <label>שם הכרטיס (אופציונלי)</label>
+      <input type="text" id="fName" placeholder="לדוגמה: מתנה מאמא">
+    </div>
+    <div class="field-row">
+      <div class="field"><label>סכום (₪)</label><input type="number" id="fAmount" inputmode="numeric" placeholder="200"></div>
+      <div class="field"><label>תאריך תפוגה</label><input type="date" id="fExpiry"></div>
+    </div>
+    <div class="field">
+      <label>מספר כרטיס / קוד (אופציונלי)</label>
+      <input type="text" id="fCode" placeholder="1234 5678 9012">
+    </div>
+    <div class="field">
+      <label>PIN / קוד אישור (אופציונלי)</label>
+      <input type="text" id="fPin" placeholder="****" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>הערות</label>
+      <textarea id="fNotes" rows="2" placeholder="ברכה / מאיפה הגיע..."></textarea>
+    </div>
+    <button class="btn-primary" id="saveBtn">שמור כרטיס</button>
+    <button class="btn-secondary" id="cancelBtn">ביטול</button>
+  </div>
+</div>
+
+<!-- DETAIL SHEET -->
+<div class="sheet" id="detailSheet">
+  <div class="sheet-handle"></div>
+  <div id="detailBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== BRANDS DB =====
+const BRANDS = {
+  buyme:{name:'BUYME',mark:'BM',bg:'linear-gradient(135deg,#ff2d6f 0%,#ff6b9d 100%)',text:'#fff',cat:'multi'},
+  multipass:{name:'מולטיפס',mark:'M+',bg:'linear-gradient(135deg,#1a1a2e 0%,#16213e 100%)',text:'#fff',cat:'multi'},
+  castro:{name:'קסטרו',mark:'C',bg:'linear-gradient(135deg,#1c1c1c 0%,#3a3a3a 100%)',text:'#fff',cat:'fashion'},
+  fox:{name:'FOX',mark:'FOX',bg:'linear-gradient(135deg,#e30613 0%,#a40410 100%)',text:'#fff',cat:'fashion'},
+  renuar:{name:'רנואר',mark:'R',bg:'linear-gradient(135deg,#c9b29b 0%,#8b6f5a 100%)',text:'#fff',cat:'fashion'},
+  golf:{name:'גולף',mark:'G',bg:'linear-gradient(135deg,#003d2b 0%,#00614a 100%)',text:'#fff',cat:'fashion'},
+  hm:{name:'H&M',mark:'H&M',bg:'linear-gradient(135deg,#e50010 0%,#b80009 100%)',text:'#fff',cat:'fashion'},
+  zara:{name:'ZARA',mark:'Z',bg:'linear-gradient(135deg,#000 0%,#222 100%)',text:'#fff',cat:'fashion'},
+  shufersal:{name:'שופרסל',mark:'ש',bg:'linear-gradient(135deg,#e30613 0%,#1e3a8a 100%)',text:'#fff',cat:'super'},
+  ramilevi:{name:'רמי לוי',mark:'RL',bg:'linear-gradient(135deg,#003c8f 0%,#0066cc 100%)',text:'#fff',cat:'super'},
+  victory:{name:'ויקטורי',mark:'V',bg:'linear-gradient(135deg,#fcb900 0%,#e8a000 100%)',text:'#1a1a1a',cat:'super'},
+  yochananof:{name:'יוחננוף',mark:'י',bg:'linear-gradient(135deg,#c8102e 0%,#8b0a1f 100%)',text:'#fff',cat:'super'},
+  aroma:{name:'ארומה',mark:'☕',bg:'linear-gradient(135deg,#3d2817 0%,#5c3d20 100%)',text:'#fff',cat:'food'},
+  greg:{name:'גרג',mark:'G',bg:'linear-gradient(135deg,#8b4513 0%,#a0522d 100%)',text:'#fff',cat:'food'},
+  mcdonalds:{name:"מקדונלד'ס",mark:'M',bg:'linear-gradient(135deg,#ffc72c 0%,#da291c 100%)',text:'#fff',cat:'food'},
+  cafelandwer:{name:'לנדוור',mark:'L',bg:'linear-gradient(135deg,#2c1810 0%,#5c3a20 100%)',text:'#fff',cat:'food'},
+  rolladin:{name:'רולדין',mark:'R',bg:'linear-gradient(135deg,#6b4423 0%,#8b5a2b 100%)',text:'#fff',cat:'food'},
+  other:{name:'אחר',mark:'+',bg:'linear-gradient(135deg,#4a4a5e 0%,#2a2a3e 100%)',text:'#fff',cat:'other'},
+};
+
+// ===== STATE =====
+let state = {
+  cards: JSON.parse(localStorage.getItem('gv_cards')||'[]'),
+  filter: 'all',
+  showUsed: true,
+  selectedBrand: null,
+  editingId: null,
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function save(){ localStorage.setItem('gv_cards', JSON.stringify(state.cards)); }
+
+function fmt(n){ return new Intl.NumberFormat('he-IL').format(n||0); }
+
+function daysUntil(dateStr){
+  if(!dateStr) return Infinity;
+  const d = new Date(dateStr);
+  const today = new Date();today.setHours(0,0,0,0);
+  return Math.floor((d-today)/(1000*60*60*24));
+}
+
+function cardStatus(c){
+  if(c.used) return 'used';
+  const d = daysUntil(c.expiry);
+  if(d < 0) return 'expired';
+  if(d <= 30) return 'expiring';
+  return 'active';
+}
+
+// ===== RENDER =====
+function render(){
+  const all = state.cards;
+  const active = all.filter(c=>cardStatus(c)==='active');
+  const expiring = all.filter(c=>cardStatus(c)==='expiring');
+  const expired = all.filter(c=>cardStatus(c)==='expired');
+  
+  // totals
+  const totalActive = [...active,...expiring].reduce((s,c)=>s+Number(c.amount||0),0);
+  $('#totalAmount').textContent = fmt(totalActive);
+  $('#activeCount').textContent = active.length+expiring.length;
+  $('#warnCount').textContent = expiring.length;
+  $('#expiredCount').textContent = expired.length;
+  
+  // filter
+  let visible = all;
+  if(state.filter==='active') visible = active;
+  else if(state.filter==='expiring') visible = expiring;
+  else if(state.filter==='expired') visible = expired;
+  else if(state.filter==='used') visible = all.filter(c=>c.used);
+  else if(state.filter==='all' && !state.showUsed) visible = all.filter(c=>!c.used);
+  
+  // sort: expiring soonest first, used last
+  visible.sort((a,b)=>{
+    if(a.used && !b.used) return 1;
+    if(!a.used && b.used) return -1;
+    return daysUntil(a.expiry) - daysUntil(b.expiry);
+  });
+  
+  const cont = $('#cardsContainer');
+  if(visible.length===0){
+    cont.innerHTML = `<div class="empty"><div class="empty-icon">🎁</div><h3>אין כאן כלום</h3><p>הקש על "הוסף כרטיס" למטה כדי להתחיל</p></div>`;
+    return;
+  }
+  cont.innerHTML = visible.map(c=>renderCard(c)).join('');
+  cont.querySelectorAll('.card').forEach(el=>{
+    el.addEventListener('click', ()=> openDetail(el.dataset.id));
+  });
+}
+
+function renderCard(c){
+  const b = BRANDS[c.brand] || BRANDS.other;
+  const status = cardStatus(c);
+  const d = daysUntil(c.expiry);
+  let badge = '';
+  if(status==='expired') badge = `<div class="card-warn-badge">⚠ פג תוקף</div>`;
+  else if(status==='expiring' && d<=7) badge = `<div class="card-warn-badge">⏰ ${d} ימים</div>`;
+  else if(status==='expiring') badge = `<div class="card-warn-badge warn">${d} ימים לתפוגה</div>`;
+  
+  const last4 = c.code ? c.code.slice(-4).padStart(4,'•') : '••••';
+  const expDisp = c.expiry ? new Date(c.expiry).toLocaleDateString('he-IL',{month:'2-digit',year:'2-digit'}) : '—';
+  
+  return `
+    <div class="card ${c.used?'used':''}" data-id="${c.id}" style="background:${b.bg};color:${b.text};">
+      <div class="card-noise"></div>
+      <div class="card-shine"></div>
+      ${badge}
+      <div class="card-top">
+        <div class="card-logo">${b.name}</div>
+        <div class="card-chip"></div>
+      </div>
+      <div class="card-mid">
+        <div class="card-balance-lbl">יתרה</div>
+        <div class="card-balance">₪${fmt(c.amount)}</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-num">•••• •••• •••• ${last4}</div>
+        <div class="card-exp"><div class="card-exp-lbl">תפוגה</div><div class="card-exp-val">${expDisp}</div></div>
+      </div>
+    </div>`;
+}
+
+// ===== ADD SHEET =====
+function openAddSheet(){
+  state.selectedBrand = null;
+  state.editingId = null;
+  $('#addForm').style.display = 'none';
+  $('.sheet h2').textContent = 'כרטיס חדש';
+  buildBrandsGrid();
+  $('#backdrop').classList.add('open');
+  $('#addSheet').classList.add('open');
+}
+function closeSheets(){
+  $('#backdrop').classList.remove('open');
+  $('#addSheet').classList.remove('open');
+  $('#detailSheet').classList.remove('open');
+}
+function buildBrandsGrid(){
+  const grid = $('#brandsGrid');
+  grid.innerHTML = Object.entries(BRANDS).map(([k,b])=>`
+    <div class="brand-tile" data-brand="${k}" style="background:${b.bg};">
+      <div class="brand-tile-mark" style="color:${b.text};">${b.mark}</div>
+      <div class="brand-tile-name" style="color:${b.text};">${b.name}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.brand-tile').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      grid.querySelectorAll('.brand-tile').forEach(x=>x.classList.remove('selected'));
+      t.classList.add('selected');
+      state.selectedBrand = t.dataset.brand;
+      $('#addForm').style.display = 'block';
+      setTimeout(()=>$('#fAmount').focus(),100);
+    });
+  });
+}
+
+function saveCard(){
+  if(!state.selectedBrand){ toast('בחר רשת','warn'); return; }
+  const amount = Number($('#fAmount').value);
+  if(!amount || amount<=0){ toast('הזן סכום','warn'); return; }
+  
+  const card = {
+    id: state.editingId || ('c_'+Date.now()),
+    brand: state.selectedBrand,
+    name: $('#fName').value.trim(),
+    amount,
+    expiry: $('#fExpiry').value,
+    code: $('#fCode').value.trim(),
+    pin: $('#fPin').value.trim(),
+    notes: $('#fNotes').value.trim(),
+    used: false,
+    created: state.editingId ? state.cards.find(c=>c.id===state.editingId).created : Date.now(),
+  };
+  
+  if(state.editingId){
+    const idx = state.cards.findIndex(c=>c.id===state.editingId);
+    const existing = state.cards[idx];
+    state.cards[idx] = {...existing, ...card};
+    toast('הכרטיס עודכן','ok');
+  } else {
+    state.cards.push(card);
+    toast('הכרטיס נוסף ✓','ok');
+  }
+  save();
+  closeSheets();
+  clearForm();
+  render();
+}
+
+function clearForm(){
+  ['fName','fAmount','fExpiry','fCode','fPin','fNotes'].forEach(id=>$('#'+id).value='');
+  state.selectedBrand = null;
+  state.editingId = null;
+}
+
+// ===== DETAIL =====
+function openDetail(id){
+  const c = state.cards.find(x=>x.id===id);
+  if(!c) return;
+  const b = BRANDS[c.brand] || BRANDS.other;
+  const status = cardStatus(c);
+  const d = daysUntil(c.expiry);
+  
+  let statusText = '';
+  if(c.used) statusText = '<span style="color:var(--text-faint);">נוצל</span>';
+  else if(status==='expired') statusText = `<span style="color:var(--danger);">פג תוקף</span>`;
+  else if(status==='expiring') statusText = `<span style="color:var(--warn);">${d} ימים לתפוגה</span>`;
+  else statusText = `<span style="color:var(--ok);">פעיל</span>`;
+  
+  $('#detailBody').innerHTML = `
+    <h2>${c.name || b.name}</h2>
+    <div class="sheet-sub">${b.name}</div>
+    <div class="detail-card-wrap">${renderCard(c)}</div>
+    <div class="detail-meta">
+      <div class="meta-item"><div class="meta-lbl">יתרה</div><div class="meta-val">₪${fmt(c.amount)}</div></div>
+      <div class="meta-item"><div class="meta-lbl">סטטוס</div><div class="meta-val">${statusText}</div></div>
+      <div class="meta-item"><div class="meta-lbl">תפוגה</div><div class="meta-val">${c.expiry ? new Date(c.expiry).toLocaleDateString('he-IL') : '—'}</div></div>
+      <div class="meta-item"><div class="meta-lbl">נוסף בתאריך</div><div class="meta-val">${new Date(c.created).toLocaleDateString('he-IL')}</div></div>
+      ${c.code ? `<div class="meta-item" style="grid-column:1/-1;"><div class="meta-lbl">מספר כרטיס</div><div class="meta-val mono">${c.code}</div></div>` : ''}
+      ${c.pin ? `<div class="meta-item" style="grid-column:1/-1;"><div class="meta-lbl">PIN / קוד</div><div class="meta-val mono">${c.pin}</div></div>` : ''}
+      ${c.notes ? `<div class="meta-item" style="grid-column:1/-1;"><div class="meta-lbl">הערות</div><div class="meta-val" style="font-size:13px;font-weight:400;">${c.notes}</div></div>` : ''}
+    </div>
+    <button class="btn-primary" onclick="toggleUsed('${c.id}')">${c.used?'סמן כפעיל':'סמן כנוצל'}</button>
+    <button class="btn-secondary" onclick="editCard('${c.id}')">ערוך</button>
+    <button class="btn-secondary btn-danger" style="color:#fff;border:none;" onclick="deleteCard('${c.id}')">מחק כרטיס</button>
+  `;
+  $('#backdrop').classList.add('open');
+  $('#detailSheet').classList.add('open');
+}
+
+function toggleUsed(id){
+  const c = state.cards.find(x=>x.id===id);
+  c.used = !c.used;
+  save();
+  closeSheets();
+  render();
+  toast(c.used?'סומן כנוצל':'הוחזר לפעיל','ok');
+}
+
+function editCard(id){
+  const c = state.cards.find(x=>x.id===id);
+  state.editingId = id;
+  state.selectedBrand = c.brand;
+  closeSheets();
+  setTimeout(()=>{
+    $('.sheet h2').textContent = 'עריכת כרטיס';
+    buildBrandsGrid();
+    $('#brandsGrid').querySelector(`[data-brand="${c.brand}"]`).classList.add('selected');
+    $('#addForm').style.display = 'block';
+    $('#fName').value = c.name||'';
+    $('#fAmount').value = c.amount||'';
+    $('#fExpiry').value = c.expiry||'';
+    $('#fCode').value = c.code||'';
+    $('#fPin').value = c.pin||'';
+    $('#fNotes').value = c.notes||'';
+    $('#backdrop').classList.add('open');
+    $('#addSheet').classList.add('open');
+  },300);
+}
+
+function deleteCard(id){
+  if(!confirm('למחוק את הכרטיס לצמיתות?')) return;
+  state.cards = state.cards.filter(c=>c.id!==id);
+  save();
+  closeSheets();
+  render();
+  toast('נמחק','ok');
+}
+
+// ===== TOAST =====
+function toast(msg, kind=''){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show '+kind;
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ===== NOTIFICATIONS (web) =====
+async function checkExpirations(){
+  const expiring = state.cards.filter(c=>!c.used && cardStatus(c)==='expiring');
+  if(expiring.length === 0) return;
+  
+  const lastNotified = JSON.parse(localStorage.getItem('gv_notified')||'{}');
+  const today = new Date().toISOString().slice(0,10);
+  
+  if('Notification' in window && Notification.permission==='granted'){
+    expiring.forEach(c=>{
+      const d = daysUntil(c.expiry);
+      const key = `${c.id}_${d<=7?'7':'30'}`;
+      if(lastNotified[key] === today) return;
+      if(d<=7 || d===30 || d===14){
+        const b = BRANDS[c.brand];
+        new Notification(`כרטיס ${b.name} פג בעוד ${d} ימים`, {
+          body: `יתרה: ₪${fmt(c.amount)} • ${c.name||b.name}`,
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%237c5cff"/></svg>',
+        });
+        lastNotified[key] = today;
+      }
+    });
+    localStorage.setItem('gv_notified', JSON.stringify(lastNotified));
+  }
+}
+
+async function requestNotifications(){
+  if(!('Notification' in window)) return;
+  if(Notification.permission === 'default'){
+    const r = await Notification.requestPermission();
+    if(r==='granted') toast('התראות הופעלו ✓','ok');
+  }
+}
+
+// ===== EVENT LISTENERS =====
+$('#fabBtn').addEventListener('click', openAddSheet);
+$('#backdrop').addEventListener('click', closeSheets);
+$('#cancelBtn').addEventListener('click', ()=>{closeSheets();clearForm();});
+$('#saveBtn').addEventListener('click', saveCard);
+$('#filterBtn').addEventListener('click', ()=>{
+  state.showUsed = !state.showUsed;
+  toast(state.showUsed?'מציג גם נוצלו':'מסתיר נוצלו','ok');
+  render();
+});
+
+$$('#filters .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    $$('#filters .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    state.filter = c.dataset.filter;
+    render();
+  });
+});
+
+// Swipe down to close sheet
+let touchStartY = 0;
+[$('#addSheet'),$('#detailSheet')].forEach(sheet=>{
+  sheet.addEventListener('touchstart', e=>touchStartY = e.touches[0].clientY);
+  sheet.addEventListener('touchend', e=>{
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if(dy > 100 && sheet.scrollTop < 10) closeSheets();
+  });
+});
+
+// ===== SEED DATA (only first run) =====
+if(state.cards.length === 0){
+  const today = new Date();
+  const addDays = n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+  state.cards = [
+    {id:'demo1',brand:'buyme',name:'מתנה ליום הולדת',amount:250,expiry:addDays(45),code:'1234567812349876',pin:'4521',notes:'מאחותי',used:false,created:Date.now()-86400000*30},
+    {id:'demo2',brand:'aroma',amount:100,expiry:addDays(12),code:'9876543210001234',pin:'',notes:'',used:false,created:Date.now()-86400000*10},
+    {id:'demo3',brand:'shufersal',name:'קניית חג',amount:500,expiry:addDays(180),code:'1111222233334444',pin:'9999',notes:'',used:false,created:Date.now()-86400000*5},
+    {id:'demo4',brand:'castro',amount:300,expiry:addDays(-5),code:'5555666677778888',used:false,created:Date.now()-86400000*200},
+  ];
+  save();
+}
+
+// boot
+render();
+checkExpirations();
+setTimeout(requestNotifications, 3000);
+setInterval(checkExpirations, 60*60*1000);
+</script>
+</body>
+</html>

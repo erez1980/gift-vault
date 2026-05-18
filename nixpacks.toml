@@ -1,0 +1,8 @@
+[phases.setup]
+nixPkgs = ["nodejs"]
+
+[phases.install]
+cmds = ["npm install -g http-server"]
+
+[start]
+cmd = "http-server -p $PORT -c-1"
